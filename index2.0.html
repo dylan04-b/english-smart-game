@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>English Smart — Aprende Inglés</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: linear-gradient(180deg,#f5f9ff,#eef6ff);
+    --card:#ffffff;
+    --accent:#2563eb; /* azul moderno */
+    --accent-2:#06b6d4;
+    --muted:#6b7280;
+    --success:#10b981;
+    --danger:#ef4444;
+    --glass: rgba(255,255,255,0.7);
+    --shadow: 0 8px 24px rgba(16,24,40,0.08);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: var(--bg);
+    color:#0f172a;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+  }
+
+  .app {
+    width:100%;
+    max-width:980px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.82));
+    border-radius:16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    min-height:640px;
+  }
+
+  /* LEFT PANEL - visual */
+  .left {
+    background: linear-gradient(180deg,#fff,#f2f9ff);
+    padding:28px;
+    border-right:1px solid rgba(37,99,235,0.06);
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    align-items:flex-start;
+    justify-content:center;
+  }
+  .brand {
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo {
+    width:56px;height:56px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:20px;
+    box-shadow: 0 6px 16px rgba(37,99,235,0.18);
+  }
+  .brand h1{font-size:18px;margin:0}
+  .brand p{margin:0;font-size:13px;color:var(--muted)}
+
+  .hero {
+    margin-top:6px;
+    width:100%;
+    border-radius:10px;
+    padding:18px;
+    background: linear-gradient(180deg, rgba(6,182,212,0.06), rgba(37,99,235,0.03));
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .hero h2{margin:0;font-size:20px;color:var(--accent)}
+  .hero p{margin:0;color:var(--muted);font-size:14px}
+
+  .controls {
+    margin-top: 10px;
+    display:flex;gap:10px;width:100%;
+  }
+  .toggle {
+    display:flex;align-items:center;gap:10px;background:var(--card);padding:8px;border-radius:10px;box-shadow:0 4px 12px rgba(2,6,23,0.04);width:100%;
+  }
+  .small {
+    font-size:13px;color:var(--muted);
+  }
+
+  /* RIGHT PANEL - main game area */
+  .right {
+    padding:28px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  .screen {
+    background:transparent;
+    display:none;
+  }
+  .screen.active { display:block; }
+
+  /* Start screen */
+  .start-card {
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(37,99,235,0.05), rgba(6,182,212,0.03));
+    box-shadow: 0 6px 20px rgba(37,99,235,0.06);
+  }
+  .start-card h2{margin:0;color:var(--accent);font-size:22px}
+  .start-card p{margin:0;color:var(--muted)}
+  .btn {
+    background:var(--accent);
+    color:white;padding:12px 18px;border-radius:12px;border:none;font-weight:600;cursor:pointer;
+    box-shadow: 0 8px 20px rgba(37,99,235,0.18);
+  }
+  .btn.secondary { background: #eef2ff;color:var(--accent);box-shadow:none;border:1px solid rgba(37,99,235,0.06) }
+
+  /* question card */
+  .question-card {
+    background:var(--card);
+    padding:22px;border-radius:12px;box-shadow:var(--shadow);
+  }
+  .top-row { display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px }
+  .progress {
+    height:10px;background:linear-gradient(90deg,#eef2ff,#f8fbff);border-radius:999px;overflow:hidden;width:100%;
+  }
+  .progress > i {
+    display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0%;
+    border-radius:999px;transition:width 450ms ease;
+  }
+  .meta { display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted) }
+
+  .word {
+    font-size:22px;color:#0f172a;font-weight:700;margin:10px 0;
+  }
+  .options { display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px }
+  .option-btn {
+    padding:12px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);background:linear-gradient(180deg,#fff,#fbfdff);cursor:pointer;
+    font-weight:600;box-shadow: 0 6px 14px rgba(2,6,23,0.04);
+  }
+  .option-btn.correct { border-color: var(--success); box-shadow: 0 6px 18px rgba(16,185,129,0.08); }
+  .option-btn.wrong { border-color: var(--danger); box-shadow: 0 6px 18px rgba(239,68,68,0.06); }
+
+  .footer {
+    display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;
+  }
+  .timer {
+    padding:8px 12px;border-radius:999px;background:rgba(37,99,235,0.06);font-weight:600;color:var(--accent);
+  }
+
+  /* review screen */
+  .review-list { display:flex;flex-direction:column;gap:10px;margin-top:8px }
+  .review-item { display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid rgba(15,23,42,0.03) }
+
+  /* final screen */
+  .final {
+    text-align:center;padding:30px;border-radius:12px;background:linear-gradient(180deg,rgba(6,182,212,0.06),rgba(37,99,235,0.03));
+  }
+  .medal {
+    width:100px;height:100px;border-radius:999px;background:linear-gradient(180deg,#ffd166,#f59e0b);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;color:#8b4513;margin:0 auto 12px;
+    box-shadow: 0 10px 30px rgba(245,158,11,0.15);
+  }
+
+  /* small screens adjustments */
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr;min-height:800px}
+    .left{order:2;border-right:0;border-top:1px solid rgba(37,99,235,0.04)}
+    .right{order:1}
+  }
+</style>
+</head>
+<body>
+
+<div class="app" role="application" aria-labelledby="appTitle">
+  <!-- LEFT - Info / settings -->
+  <div class="left" aria-hidden="false">
+    <div class="brand">
+      <div class="logo">ES</div>
+      <div>
+        <h1 id="appTitle">English Smart</h1>
+        <p>Mini app para aprender inglés - básico</p>
+      </div>
+    </div>
+
+    <div class="hero" aria-hidden="true">
+      <h2 id="headline">Aprende jugando</h2>
+      <p id="desc">3 niveles, temporizador y repaso, todo listo para un buen aprendizaje.</p>
+
+      <div style="display:flex;gap:10px;width:100%;margin-top:6px">
+        <div style="flex:1">
+          <div class="small">Nivel actual</div>
+          <div id="currentLevel" style="font-weight:700;">Nivel 1</div>
+        </div>
+        <div style="width:120px">
+          <div class="small">Puntuación</div>
+          <div id="scoreDisplay" style="font-weight:700;">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls" aria-hidden="true">
+        <div class="toggle">
+            <div style="flex:1">
+                <div class="small">Precisión (1-10)</div>
+                <div id="accuracyDisplay" style="font-weight:700; color:var(--success)">--</div>
+            </div>
+            <div style="width:1px;background:rgba(15,23,42,0.04)"></div>
+            <div style="width:120px;text-align:center">
+                <div class="small">Temporizador</div>
+                <div style="font-weight:700">15s</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls" aria-hidden="true">
+        <div class="toggle" style="justify-content:center">
+             <div style="width:120px;text-align:center">
+                <div class="small">Temporizador</div>
+                <div style="font-weight:700">15s</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:6px">
+      <button class="btn" id="restartBtn">Reiniciar juego</button>
+    </div>
+  </div>
+
+  <!-- RIGHT - Game area -->
+  <div class="right" role="main">
+    <!-- START SCREEN -->
+    <section id="startScreen" class="screen active" aria-live="polite">
+      <div class="start-card">
+        <h2>Bienvenido a English Smart</h2>
+        <p>Practica palabras, colores/números y frases. Responde rápido y gana medallas 🎖️</p>
+                <input type="text" id="userInput" placeholder="Escribe tu nombre o alias aquí" style="padding:10px; border-radius:8px; border:1px solid var(--muted); width:80%; max-width:300px; text-align:center;">
+                <div style="display:flex;gap:10px">
+          <button class="btn" id="startBtn">🎮 Iniciar juego</button>
+          <button class="btn secondary" id="howBtn">ℹ️ Cómo funciona</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUESTION SCREEN -->
+    <section id="questionScreen" class="screen" aria-live="polite">
+      <div class="question-card" role="region" aria-label="Pregunta">
+        <div class="top-row">
+          <div style="width:68%">
+            <div style="font-size:13px;color:var(--muted)">Nivel <span id="levelLabel">1</span></div>
+            <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+          </div>
+          <div class="meta">
+            <div class="timer" id="timerDisplay">15s</div>
+            <div style="font-size:13px;color:var(--muted)">Preg: <strong id="qIndex">1</strong>/<span id="qTotal">5</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="word" id="wordText">Palabra</div>
+          <div style="color:var(--muted);font-size:13px" id="hintText">Traduce la palabra al español</div>
+        </div>
+
+        <div class="options" id="optionsBox" role="list"></div>
+
+        <div class="footer">
+          <div style="display:flex;gap:8px;align-items:center">
+            <div style="font-size:13px;color:var(--muted)">Puntaje</div>
+            <div style="font-weight:800" id="scoreSmall">0</div>
+          </div>
+          <div>
+            <button class="btn secondary" id="skipBtn">⏭️ Saltar</button>
+            <button class="btn" id="nextBtn" style="display:none">Siguiente</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEW SCREEN -->
+    <section id="reviewScreen" class="screen" aria-live="polite">
+      <div class="question-card">
+        <h3>Repaso de respuestas</h3>
+        <div class="review-list" id="reviewList"></div>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="btn" id="playAgainBtn">Jugar otra vez</button>
+          <button class="btn secondary" id="downloadReviewBtn">📥 Descargar repaso</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL SCREEN -->
+    <section id="finalScreen" class="screen" aria-live="polite">
+      <div class="final">
+        <div class="medal" id="medal">🏆</div>
+        <h2 id="finalTitle">¡Lo lograste!</h2>
+        <p id="finalMsg">Puntuación: <strong id="finalScore">0</strong>/<span id="finalTotal">15</span></p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
+          <button class="btn" id="reviewBtn">Ver repaso</button>
+          <button class="btn secondary" id="restartBtn2">Reiniciar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Canvas confetti -->
+<canvas id="confettiCanvas" style="position:fixed;left:0;top:0;pointer-events:none;z-index:9999"></canvas>
+
+<script>
+/* -------------------------
+  Datos del juego (3 niveles)
+   - Nivel 1: vocabulario básico (español -> inglés)
+   - Nivel 2: colores y números
+   - Nivel 3: frases cortas
+   Puedes editar las preguntas aquí.
+---------------------------*/
+const levels = [
+  { id:1, title:"Vocabulario básico", questions: [
+    { q: "Gato", a:"cat", opts:["cat","dog","house"], hint:"animal" },
+    { q: "Casa", a:"house", opts:["car","house","book"], hint:"lugar" },
+    { q: "Libro", a:"book", opts:["apple","book","sun"], hint:"objeto" },
+    { q: "Sol", a:"sun", opts:["moon","star","sun"], hint:"astronomía" },
+    { q: "Manzana", a:"apple", opts:["apple","bread","water"], hint:"fruta" }
+  ]},
+  { id:2, title:"Colores y números", questions: [
+    { q: "Rojo", a:"red", opts:["red","blue","green"], hint:"color" },
+    { q: "Azul", a:"blue", opts:["yellow","blue","black"], hint:"color" },
+    { q: "Verde", a:"green", opts:["purple","green","pink"], hint:"color" },
+    { q: "5", a:"five", opts:["five","four","three"], hint:"número" },
+    { q: "10", a:"ten", opts:["one","ten","two"], hint:"número" }
+  ]},
+  { id:3, title:"Frases básicas", questions: [
+    { q: "Hola", a:"hello", opts:["hello","bye","please"], hint:"saludo" },
+    { q: "Gracias", a:"thank you", opts:["sorry","thank you","welcome"], hint:"cortesía" },
+    { q: "Adiós", a:"goodbye", opts:["goodbye","hello","yes"], hint:"despedida" },
+    { q: "¿Cómo estás?", a:"how are you", opts:["what is it","how are you","where are you"], hint:"pregunta" },
+    { q: "Estoy bien", a:"i am fine", opts:["i am fine","i am sad","i am hungry"], hint:"respuesta" }
+  ]}
+];
+
+/* -------------------------
+  Estado del juego
+---------------------------*/
+let currentLevelIndex = 0;
+let currentQuestionIndex = 0;
+let score = 0;
+let totalQuestions = levels.reduce((s,l)=>s + l.questions.length,0);
+let userAnswers = []; // {level, q, chosen, correct}
+const timePerQuestion = 15; // segundos
+let timer = null;
+let timeLeft = timePerQuestion;
+let UserName = 'Jugador Anónimo';
+
+/* -------------------------
+  Elementos DOM
+---------------------------*/
+const startScreen = document.getElementById('startScreen');
+const questionScreen = document.getElementById('questionScreen');
+const reviewScreen = document.getElementById('reviewScreen');
+const finalScreen = document.getElementById('finalScreen');
+const startBtn = document.getElementById('startBtn');
+const howBtn = document.getElementById('howBtn');
+const progressBar = document.getElementById('progressBar');
+const wordText = document.getElementById('wordText');
+const hintText = document.getElementById('hintText');
+const optionsBox = document.getElementById('optionsBox');
+const qIndex = document.getElementById('qIndex');
+const qTotal = document.getElementById('qTotal');
+const timerDisplay = document.getElementById('timerDisplay');
+const scoreSmall = document.getElementById('scoreSmall');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const levelLabel = document.getElementById('levelLabel');
+const nextBtn = document.getElementById('nextBtn');
+const skipBtn = document.getElementById('skipBtn');
+const restartBtn = document.getElementById('restartBtn');
+const restartBtn2 = document.getElementById('restartBtn2');
+const reviewList = document.getElementById('reviewList');
+const playAgainBtn = document.getElementById('playAgainBtn');
+const downloadReviewBtn = document.getElementById('downloadReviewBtn');
+const reviewBtn = document.getElementById('reviewBtn');
+const finalScore = document.getElementById('finalScore');
+const finalTotal = document.getElementById('finalTotal');
+const medal = document.getElementById('medal');
+const accuracyDisplay = document.getElementById('accuracyDisplay');
+const userInput = document.getElementById('userInput');
+
+
+const confettiCanvas = document.getElementById('confettiCanvas');
+
+/* -------------------------
+  Inits & Event Listeners
+---------------------------*/
+startBtn.addEventListener('click', startGame);
+howBtn.addEventListener('click', ()=> alert('Responde cada pregunta en el tiempo indicado. Hay 3 niveles. Si respondes rápido ganas más confianza :)'));
+nextBtn.addEventListener('click', nextQuestionManual);
+skipBtn.addEventListener('click', skipQuestion);
+restartBtn.addEventListener('click', resetGame);
+restartBtn2.addEventListener('click', resetGame);
+playAgainBtn.addEventListener('click', ()=> { resetGame(); startGame(); });
+downloadReviewBtn.addEventListener('click', downloadReview);
+reviewBtn.addEventListener('click', showReview);
+
+
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('load', resizeCanvas);
+
+/* -------------------------
+  Functions: Start / Reset
+---------------------------*/
+function startGame(){
+  // Capturar el nombre del usuario. Si está vacío, usar un valor predeterminado.
+  const inputName = userInput.value.trim();
+  UserName = inputName.length > 0 ? inputName : 'Jugador Anónimo'; // <-- CAMBIO CLAVE
+
+  // init state
+  currentLevelIndex = 0; currentQuestionIndex = 0; score = 0; userAnswers = [];
+  // show question screen
+  showScreen('questionScreen');
+  updateMeta();
+  loadQuestion();
+  calculateAndDisplayAccuracy();
+}
+
+function resetGame(){
+  clearTimer();
+  hideConfetti();
+  showScreen('startScreen');
+  score = 0;
+  scoreSmall.textContent = 0;
+  scoreDisplay.textContent = 0;
+  calculateAndDisplayAccuracy();
+}
+
+/* -------------------------
+  Functions: Precision / Average
+---------------------------*/
+function calculateAndDisplayAccuracy() { // Porcentaje de aciertos: (puntuación / total de preguntas)
+    const totalAnswered = userAnswers.length;
+    const maxTotal = totalQuestions; // 15
+    
+    let rawAccuracy = 0;
+    if (totalAnswered > 0) {
+        rawAccuracy = score / totalAnswered;
+    } else { // Si no se ha respondido nada, la precisión es 0
+        rawAccuracy = 0;
+    }
+    
+    // Escalar la precisión (0 a 1) a un promedio de (1 a 10)
+    // Formula: (Valor * (Max_Salida - Min_Salida)) + Min_Salida
+    // En este caso, la escala va de 1 a 10
+    let average = Math.max(1, Math.round(rawAccuracy * 9) + 1); // Escala 0-9 y luego suma 1
+    
+    // Asegurarse de que el promedio sea 10 si la precisión es 100% (solo si se ha respondido al menos una)
+    if (rawAccuracy === 1 && totalAnswered > 0) {
+        average = 10;
+    }
+    
+    // Mostrar resultado
+    accuracyDisplay.textContent = average.toFixed(0) + ' / 10';
+}
+
+/* -------------------------
+  Render question
+---------------------------*/
+function loadQuestion(){
+  const level = levels[currentLevelIndex];
+  const question = level.questions[currentQuestionIndex];
+
+  levelLabel.textContent = level.id;
+  document.getElementById('headline').textContent = level.title;
+  qIndex.textContent = currentQuestionIndex + 1;
+  qTotal.textContent = level.questions.length;
+
+  // UI
+  wordText.textContent = question.q;
+  hintText.textContent = question.hint ? 'Pista: ' + question.hint : '';
+  renderOptions(shuffleArray([...question.opts]));
+  updateProgress();
+  startTimer(timePerQuestion);
+}
+
+function renderOptions(options){
+  optionsBox.innerHTML = '';
+  options.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'option-btn';
+    b.textContent = opt;
+    b.onclick = ()=> chooseOption(b,opt);
+    optionsBox.appendChild(b);
+  });
+  nextBtn.style.display = 'none';
+  skipBtn.style.display = 'inline-block';
+}
+
+function chooseOption(button, optionText){
+  // disable options
+  Array.from(optionsBox.children).forEach(btn=>btn.disabled=true);
+
+  const level = levels[currentLevelIndex];
+  const question = level.questions[currentQuestionIndex];
+  const correct = question.a;
+
+  // mark UI
+  if(optionText === correct){
+    button.classList.add('correct');
+    score++;
+    scoreSmall.textContent = score;
+    scoreDisplay.textContent = score;
+  } else {
+    button.classList.add('wrong');
+    // highlight correct one
+    Array.from(optionsBox.children).forEach(btn=>{
+      if(btn.textContent === correct) btn.classList.add('correct');
+    });
+  }
+
+  // record answer
+  userAnswers.push({
+    level: levels[currentLevelIndex].id,
+    question: question.q,
+    chosen: optionText,
+    correct: correct
+  });
+
+  calculateAndDisplayAccuracy();
+
+  // reveal next
+  nextBtn.style.display = 'inline-block';
+  skipBtn.style.display = 'none';
+  clearTimer();
+}
+
+/* -------------------------
+  Next / Skip handlers
+---------------------------*/
+function nextQuestionManual(){
+  advanceQuestion();
+}
+
+function skipQuestion(){
+  // record as no answer / wrong
+  const question = levels[currentLevelIndex].questions[currentQuestionIndex];
+  userAnswers.push({
+    level: levels[currentLevelIndex].id,
+    question: question.q,
+    chosen: null,
+    correct: question.a
+  });
+
+  calculateAndDisplayAccuracy();
+
+  // reveal correct option visually
+  Array.from(optionsBox.children).forEach(btn=>{
+    if(btn.textContent === question.a) btn.classList.add('correct');
+    btn.disabled = true;
+  });
+  clearTimer();
+  nextBtn.style.display = 'inline-block';
+  skipBtn.style.display = 'none';
+}
+
+function advanceQuestion(){
+  // move indexes
+  const level = levels[currentLevelIndex];
+  currentQuestionIndex++;
+  if(currentQuestionIndex >= level.questions.length){
+    // go to next level or finish
+    currentLevelIndex++;
+    currentQuestionIndex = 0;
+    if(currentLevelIndex >= levels.length){
+      // finished game
+      finishGame();
+      return;
+    } else {
+      // start next level
+      loadQuestion();
+      updateMeta();
+      return;
+    }
+  }
+  // same level -> load next
+  loadQuestion();
+}
+
+/* -------------------------
+  Finish & Review
+---------------------------*/
+function finishGame(){
+  clearTimer();
+  // stop music and play win sound
+
+  // show confetti
+  showConfetti();
+
+  // final screen
+  showScreen('finalScreen');
+  finalScore.textContent = score;
+  finalTotal.textContent = totalQuestions;
+  // medal logic
+  const percent = (score/totalQuestions) * 100;
+  if(percent >= 80) { medal.textContent = '🏅'; document.getElementById('finalTitle').textContent = '¡Increíble!'; }
+  else if(percent >= 50) { medal.textContent = '🎖️'; document.getElementById('finalTitle').textContent = '¡Buen trabajo!'; }
+  else { medal.textContent = '👏'; document.getElementById('finalTitle').textContent = '¡Sigue practicando!'; }
+}
+
+function showReview(){
+  // build review list
+  reviewList.innerHTML = '';
+  userAnswers.forEach((ua, i)=>{
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    item.innerHTML = `<div style="font-weight:700">${ua.question}</div>
+                      <div style="text-align:right">
+                        <div style="font-size:13px;color:${ua.chosen===ua.correct?'var(--success)':'var(--danger)'}">
+                          ${ua.chosen===null?'<em>No respondió</em>':ua.chosen}
+                        </div>
+                        <div style="font-size:12px;color:var(--muted)">Correcto: ${ua.correct}</div>
+                      </div>`;
+    reviewList.appendChild(item);
+  });
+  showScreen('reviewScreen');
+}
+
+/* -------------------------
+  UI helpers
+---------------------------*/
+function showScreen(id){
+  [startScreen,questionScreen,reviewScreen,finalScreen].forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // hide others by class
+  startScreen.classList.toggle('active', id==='startScreen');
+  questionScreen.classList.toggle('active', id==='questionScreen');
+  reviewScreen.classList.toggle('active', id==='reviewScreen');
+  finalScreen.classList.toggle('active', id==='finalScreen');
+}
+
+function updateProgress(){
+  // overall progress: answered out of totalQuestions (userAnswers.length)
+  const answered = userAnswers.length;
+  const percent = Math.round((answered / totalQuestions) * 100);
+  progressBar.style.width = `${percent}%`;
+  qIndex.textContent = currentQuestionIndex + 1;
+  scoreSmall.textContent = score;
+  scoreDisplay.textContent = score;
+  document.getElementById('currentLevel').textContent = 'Nivel ' + levels[Math.min(currentLevelIndex, levels.length-1)].id;
+}
+
+function updateMeta(){
+  qTotal.textContent = levels[currentLevelIndex].questions.length;
+}
+
+/* -------------------------
+  Timer logic
+---------------------------*/
+function startTimer(seconds){
+  clearTimer();
+  timeLeft = seconds;
+  timerDisplay.textContent = `${timeLeft}s`;
+  timer = setInterval(()=>{
+    timeLeft--;
+    if(timeLeft<=0){
+      timerDisplay.textContent = '0s';
+      clearTimer();
+      // auto-skip (register as wrong)
+      skipQuestion();
+    } else {
+      timerDisplay.textContent = `${timeLeft}s`;
+    }
+  },1000);
+}
+
+function clearTimer(){
+  if(timer){ clearInterval(timer); timer=null; }
+}
+
+/* -------------------------
+  Utilities
+---------------------------*/
+function shuffleArray(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+/* -------------------------
+  Download review as simple text file
+---------------------------*/
+function downloadReview(){
+  let txt = `Repaso de respuestas - English Smart\n Usuario: ${UserName}\n\n`;
+  userAnswers.forEach((ua,i)=>{
+    txt += `${i+1}. ${ua.question}\n   Tu respuesta: ${ua.chosen===null?'(sin responder)':ua.chosen}\n   Correcta: ${ua.correct}\n\n`;
+  });
+  const blob = new Blob([txt],{type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'reparaso_english_smart.txt'; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },1000);
+}
+
+/* -------------------------
+  Confetti implementation (simple)
+---------------------------*/
+let confettiParticles = [];
+let confettiCtx;
+let confettiW, confettiH;
+let confettiAnimating = false;
+
+function resizeCanvas(){
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  confettiW = confettiCanvas.width;
+  confettiH = confettiCanvas.height;
+  confettiCtx = confettiCanvas.getContext('2d');
+}
+
+function showConfetti(){
+  confettiAnimating = true;
+  confettiParticles = [];
+  const colors = ['#06b6d4','#2563eb','#f43f5e','#f59e0b','#10b981'];
+  const count = 120;
+  for(let i=0;i<count;i++){
+    confettiParticles.push({
+      x: Math.random()*confettiW,
+      y: Math.random()*-confettiH*0.6,
+      r: 6 + Math.random()*8,
+      dx: -2 + Math.random()*4,
+      dy: 2 + Math.random()*6,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      tilt: Math.random()*0.5
+    });
+  }
+  requestAnimationFrame(confettiLoop);
+  setTimeout(()=>{ // stop after 6s
+    setTimeout(()=>{ hideConfetti(); }, 5000);
+  },200);
+}
+
+function confettiLoop(){
+  if(!confettiAnimating) return;
+  confettiCtx.clearRect(0,0,confettiW,confettiH);
+  for(let p of confettiParticles){
+    p.x += p.dx;
+    p.y += p.dy;
+    p.tilt += 0.05;
+    confettiCtx.save();
+    confettiCtx.translate(p.x, p.y);
+    confettiCtx.rotate(p.tilt);
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.fillRect(-p.r/2, -p.r/2, p.r, p.r*0.6);
+    confettiCtx.restore();
+
+    if(p.y > confettiH + 40) {
+      p.y = -20;
+      p.x = Math.random()*confettiW;
+    }
+  }
+  requestAnimationFrame(confettiLoop);
+}
+
+function hideConfetti(){
+  confettiAnimating = false;
+  if(confettiCtx) confettiCtx.clearRect(0,0,confettiW,confettiH);
+}
+
+/* -------------------------
+  Keyboard accessibility: Enter to next
+---------------------------*/
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){
+    if(startScreen.classList.contains('active')) startGame();
+    else if(nextBtn.style.display !== 'none') nextQuestionManual();
+  }
+});
+
+/* -------------------------
+  Initialize small UI
+---------------------------*/
+// on load show start
+showScreen('startScreen');
+document.getElementById('qTotal').textContent = levels[0].questions.length;
+document.getElementById('finalTotal').textContent = totalQuestions;
+resizeCanvas();
+</script>
+</body>
+</html>
